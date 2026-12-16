@@ -1,0 +1,19 @@
+{
+  "name": "liftverse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node tools/build-pwa.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "license": "MIT",
+  "description": "A gamified gym app: Home Screen web app on Cloudflare Workers",
+  "engines": {
+    "node": ">=20"
+  }
+}

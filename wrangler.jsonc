@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Rename freely: this becomes https://<name>.<your-subdomain>.workers.dev
+  "name": "liftverse",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // The app itself (index.html, sw.js, icons) is static.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // One Durable Object per account: synced documents, push subscriptions,
+  // the VAPID key pair and the reminder alarm. Free plan: SQLite-backed only.
+  "durable_objects": {
+    "bindings": [
+      { "name": "HUB", "class_name": "Hub" },
+      { "name": "ROOT", "class_name": "Root" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub", "Root"] }],
+
+  // Workers AI (free daily allowance): the coach chat, meal photos and reviews.
+  "ai": { "binding": "AI" },
+
+  // Rate limits for sign-up and AI calls. namespace_id is any number unique in your account.
+  "ratelimits": [
+    { "name": "SIGNUP", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "AI_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
+
+  "vars": {
+    // Sign-up is open so you can make your account(s). After that, set it to "0" and deploy
+    // again, so strangers who find your address can't make accounts and use your AI allowance.
+    "SIGNUP_OPEN": "1",
+    // Most accounts that can ever be made, even while sign-up is open.
+    "MAX_ACCOUNTS": "3",
+    // Contact for push services (Web Push "sub" claim): your Worker's https address or a mailto: address.
+    "PUSH_SUBJECT": "https://liftverse.YOUR-SUBDOMAIN.workers.dev"
+  }
+
+  // ---- Optional: daily backups to D1 (kept 30 days) ----
+  // 1. npx wrangler d1 create liftverse-backups
+  // 2. Add a comma after the "vars" block above, then uncomment these lines
+  //    and paste the database_id that the command printed:
+  // "d1_databases": [
+  //   { "binding": "BK", "database_name": "liftverse-backups", "database_id": "YOUR-D1-DATABASE-ID" }
+  // ],
+  // "triggers": { "crons": ["30 0 * * *"] }
+}
